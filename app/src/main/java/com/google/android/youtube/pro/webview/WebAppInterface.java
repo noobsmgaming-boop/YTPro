@@ -46,6 +46,16 @@ public class WebAppInterface {
 	}
 	
 	@JavascriptInterface
+	public void openYoutube(String target) {
+		try {
+			Uri uri = Uri.parse(target);
+			String host = uri.getHost();
+			if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || !(host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be"))) return;
+			activity.runOnUiThread(() -> web.loadUrl(uri.toString()));
+		} catch (Exception ignored) { }
+	}
+
+	@JavascriptInterface
 	public void showToast(String txt) {
 		Toast.makeText(activity.getApplicationContext(), txt, Toast.LENGTH_SHORT).show();
 	}
