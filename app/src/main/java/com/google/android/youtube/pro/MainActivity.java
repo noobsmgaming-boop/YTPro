@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
         Intent intent = getIntent();
         String action = intent.getAction();
         Uri data = intent.getData();
-        String url = "https://m.youtube.com/";
+        String url = "file:///android_asset/index.html";
         if (Intent.ACTION_VIEW.equals(action) && data != null) {
             url = data.toString();
         } else if (Intent.ACTION_SEND.equals(action)) {
