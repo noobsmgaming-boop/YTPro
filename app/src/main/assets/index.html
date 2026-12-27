@@ -37,5 +37,5 @@ footer{text-align:center;color:#6e6e7b;font-size:10px;padding:25px 0 8px}
 function openYT(url){if(window.Android&&Android.openYoutube)Android.openYoutube(url);else location.href=url}
 function searchYT(){let q=document.getElementById('q').value.trim();if(q)openYT('https://m.youtube.com/results?search_query='+encodeURIComponent(q))}
 function active(el){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
-function home(el){active(el);if(window.Android&&Android.openYoutube)Android.openYoutube('file:///android_asset/index.html')}
+function home(el){active(el);openYT('https://m.youtube.com/')}
 </script></body></html>
