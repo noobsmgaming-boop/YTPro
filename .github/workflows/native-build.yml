@@ -1,0 +1,67 @@
+name: YTPro Native Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ native-convx-base ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout native Convx Android source
+        uses: actions/checkout@v4
+        with:
+          repository: noobsmgaming-boop/Convx
+          ref: main
+          path: source
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build requirements
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Apply YTPro launcher name
+        working-directory: source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('android:label="@string/app_name"', 'android:label="YTPro"')
+          p.write_text(s)
+          PY
+
+      - name: Build native Android APK
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleUniversalFossDebug --no-configuration-cache --console=plain
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p output
+          cp source/app/build/outputs/apk/universalFoss/debug/*.apk output/YTPro-native-debug.apk
+          sha256sum output/YTPro-native-debug.apk > output/SHA256SUMS.txt
+
+      - name: Upload YTPro APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YTPro-native-debug
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
