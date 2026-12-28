@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, native-convx-base, integration/convx-newtube-native ]
+  pull_request:
+    branches: [ main ]
 
 permissions:
   contents: read
