@@ -43,7 +43,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           echo "Available Android platform packages:"
           "$SDKMANAGER" --list --channel=3 | grep -E 'platforms;android-(3[67]|preview)' || true
-          "$SDKMANAGER" --install --channel=3 "platforms;android-37" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          "$SDKMANAGER" --install --channel=3 "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Apply YTPro launcher name
         working-directory: source
