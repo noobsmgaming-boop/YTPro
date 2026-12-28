@@ -77,10 +77,16 @@ jobs:
       - name: Prepare APK artifact
         run: |
           mkdir -p output
-          find source/smarttubetv/build/outputs/apk/stmobile/debug -maxdepth 1 -name '*.apk' -print -quit | grep -q .
-          cp source/smarttubetv/build/outputs/apk/stmobile/debug/*.apk output/
+          APK_DIR="source/smarttubetv/build/outputs/apk/stmobile/debug"
+          UNIVERSAL_APK="$(find "$APK_DIR" -maxdepth 1 -type f -name '*universal*.apk' -print -quit)"
+          if [ -z "$UNIVERSAL_APK" ]; then
+            echo "Universal APK was not produced; refusing to upload ABI-split APKs as a substitute."
+            find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print
+            exit 1
+          fi
+          cp "$UNIVERSAL_APK" output/YTPro-universal.apk
           cd output
-          sha256sum *.apk > SHA256SUMS.txt
+          sha256sum YTPro-universal.apk > SHA256SUMS.txt
 
       - name: Upload YTPro native YouTube APK
         uses: actions/upload-artifact@v4
