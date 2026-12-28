@@ -3,7 +3,9 @@ name: YTPro Native Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [ main, native-convx-base ]
+    branches: [ main, native-convx-base, integration/convx-newtube-native ]
+  pull_request:
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -11,57 +13,81 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
-      - name: Checkout native Convx Android source
+      - name: Checkout NewTube native Android source and required submodules
         uses: actions/checkout@v4
         with:
-          repository: noobsmgaming-boop/Convx
+          repository: noobsmgaming-boop/newtube
           ref: main
           path: source
-          fetch-depth: 1
+          fetch-depth: 0
+          submodules: recursive
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: source/**/*.gradle*
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android build requirements
+      - name: Verify Android SDK
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
-          yes | sdkmanager --licenses
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
 
-      - name: Apply YTPro launcher name
+      - name: Install NewTube Android build requirements
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install --channel=3 "platforms;android-37.0" "build-tools;37.0.0" "ndk;21.0.6113669"
+
+      - name: Brand native app as YTPro
         working-directory: source
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          s = s.replace('android:label="@string/app_name"', 'android:label="YTPro"')
-          p.write_text(s)
+          build_file = Path("smarttubetv/build.gradle")
+          text = build_file.read_text()
+          old = 'applicationId "io.github.aleixrodriala.arc"'
+          new = 'applicationId "com.saurabhsm16.ytpro"'
+          if old not in text:
+              raise SystemExit("NewTube stmobile applicationId not found; refusing an unsafe blind edit")
+          build_file.write_text(text.replace(old, new, 1))
+          manifest = Path("smarttubetv/src/main/AndroidManifest.xml")
+          manifest_text = manifest.read_text()
+          old_label = 'android:label="@string/app_name"'
+          if old_label not in manifest_text:
+              raise SystemExit("NewTube application label declaration not found")
+          manifest.write_text(manifest_text.replace(old_label, 'android:label="YTPro"', 1))
           PY
 
-      - name: Build native Android APK
+      - name: Build native YTPro debug APK
         working-directory: source
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleUniversalFossDebug --no-configuration-cache --console=plain
+          ./gradlew :smarttubetv:assembleStmobileDebug --no-configuration-cache --console=plain
 
       - name: Prepare APK artifact
         run: |
           mkdir -p output
-          cp source/app/build/outputs/apk/universalFoss/debug/*.apk output/YTPro-native-debug.apk
-          sha256sum output/YTPro-native-debug.apk > output/SHA256SUMS.txt
+          APK_DIR="source/smarttubetv/build/outputs/apk/stmobile/debug"
+          UNIVERSAL_APK="$(find "$APK_DIR" -maxdepth 1 -type f -name '*universal*.apk' -print -quit)"
+          if [ -z "$UNIVERSAL_APK" ]; then
+            echo "Universal APK was not produced; refusing to upload ABI-split APKs as a substitute."
+            find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print
+            exit 1
+          fi
+          cp "$UNIVERSAL_APK" output/YTPro-universal.apk
+          cd output
+          sha256sum YTPro-universal.apk > SHA256SUMS.txt
 
-      - name: Upload YTPro APK
+      - name: Upload YTPro native YouTube APK
         uses: actions/upload-artifact@v4
         with:
-          name: YTPro-native-debug
+          name: YTPro-native-youtube-debug
           path: output/
           if-no-files-found: error
           retention-days: 14
