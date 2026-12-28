@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # Rebuild the native YouTube app with Convx-inspired glass UI only; no music-player feature is bundled.
+      # Rebuild native YouTube app after fixing duplicate XML background attribute; Convx glass UI only, no music player.
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
