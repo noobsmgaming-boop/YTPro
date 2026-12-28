@@ -41,9 +41,11 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          echo "Available Android platform packages:"
+          "$SDKMANAGER" --list --channel=3 | grep -E 'platforms;android-(3[67]|preview)' || true
+          "$SDKMANAGER" --install --channel=3 "platforms;android-37" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 
-      - name: Apply CI SDK compatibility and YTPro launcher name
+      - name: Apply YTPro launcher name
         working-directory: source
         run: |
           python3 - <<'PY'
@@ -51,8 +53,7 @@ jobs:
           build_file = Path("app/build.gradle.kts")
           build_text = build_file.read_text()
           if "compileSdk = 37" not in build_text:
-              raise SystemExit("Expected Convx compileSdk 37 declaration was not found")
-          build_file.write_text(build_text.replace("compileSdk = 37", "compileSdk = 36", 1))
+              raise SystemExit("Expected Convx compileSdk 37 declaration was not found; refusing to change SDK compatibility")
           manifest = Path("app/src/main/AndroidManifest.xml")
           manifest_text = manifest.read_text()
           manifest.write_text(manifest_text.replace('android:label="@string/app_name"', 'android:label="YTPro"'))
