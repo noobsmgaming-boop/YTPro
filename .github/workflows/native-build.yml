@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # Re-run baseline after NewTube music-library navigation integration.
+      # Rebuild after the Convx-inspired native premium music UI port.
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
