@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # Rebuild after applying the premium dark UI across browse, cards, You panel, and watch page.
+      # Rebuild the native YouTube app with Convx-inspired glass UI only; no music-player feature is bundled.
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
