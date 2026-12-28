@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # Rebuild YTPro with refined Convx glass home header, search toolbar, translucent video cards and floating mini-player.
+      # Rebuild YTPro after theme-aware Convx glass palette, light/dark Home/Search backgrounds, and adaptive video cards.
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
