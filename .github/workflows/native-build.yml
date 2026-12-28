@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # Rebuild YTPro with the refreshed native browse header and premium video cards; preserve YouTube engine and player, no music player.
+      # Rebuild YTPro with refreshed Convx-inspired browse shell, editorial video cards, glass search chrome and player surfaces; preserve YouTube engine and player, no music player.
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
