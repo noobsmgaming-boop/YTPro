@@ -59,6 +59,16 @@ jobs:
           manifest.write_text(manifest_text.replace('android:label="@string/app_name"', 'android:label="YTPro"'))
           PY
 
+      - name: Create Android debug signing keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build native Android APK
         working-directory: source
         run: |
