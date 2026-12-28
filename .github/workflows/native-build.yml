@@ -1,3 +1,4 @@
+# Rebuild native NewTube source after mobile theme-aware UI polish.
 name: YTPro Native Android Build
 
 on:
