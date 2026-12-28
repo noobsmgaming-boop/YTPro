@@ -3,7 +3,7 @@ name: YTPro Native Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [ native-convx-base ]
+    branches: [ main, native-convx-base ]
 
 permissions:
   contents: read
