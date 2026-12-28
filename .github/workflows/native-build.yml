@@ -3,7 +3,7 @@ name: YTPro Native Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [ main, native-convx-base ]
+    branches: [ main, native-convx-base, integration/convx-newtube-native ]
 
 permissions:
   contents: read
@@ -27,13 +27,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub-hosted Ubuntu images already include Android command-line tools.
+      # Avoid setup-android@v3 here: it invokes the removed "tools" SDK package.
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
 
       - name: Install Android build requirements
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
-          yes | sdkmanager --licenses
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Apply YTPro launcher name
         working-directory: source
